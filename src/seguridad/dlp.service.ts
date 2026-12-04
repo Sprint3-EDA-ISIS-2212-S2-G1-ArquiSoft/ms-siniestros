@@ -32,6 +32,10 @@ const CLAVES_PAGO_PROHIBIDAS = new Set([
   'securitycode',
 ]);
 
+const REGEX_UUID =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const REGEX_ISO_DATE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/;
+
 /**
  * Táctica 4 (Detectar / Resistir · DLP — Data Loss Prevention):
  * Inspecciona todo evento antes de publicarlo a SNS para garantizar que
@@ -83,16 +87,20 @@ export class DlpService {
     if (valor === null || valor === undefined) return hallazgos;
 
     if (typeof valor === 'string') {
-      // Ignorar valores ya tokenizados o cifrados por Vault Transit
+      // Ignorar valores ya tokenizados, cifrados por Vault Transit, UUIDs o timestamps ISO
       if (
         valor.startsWith('tok_pii_') ||
         valor.startsWith('tok_pay_') ||
-        valor.startsWith('vault:v')
+        valor.startsWith('vault:v') ||
+        REGEX_UUID.test(valor) ||
+        REGEX_ISO_DATE.test(valor)
       ) {
         return hallazgos;
       }
       // 1) Detectar posibles PAN (13-19 dígitos, con o sin guiones/espacios) + Luhn
-      const candidatos = valor.match(/(?:\d[\s-]?){13,19}/g) ?? [];
+      const candidatos =
+        valor.match(/(?<![a-zA-Z0-9])\d(?:[\s-]?\d){12,18}(?![a-zA-Z0-9])/g) ??
+        [];
       for (const cand of candidatos) {
         const soloDigitos = cand.replace(/[\s-]/g, '');
         if (
