@@ -42,6 +42,15 @@ CREATE TABLE IF NOT EXISTS public.siniestros (
 CREATE INDEX IF NOT EXISTS "IDX_siniestros_numeroPoliza"
     ON public.siniestros ("numeroPoliza");
 
+-- Columnas Sprint 3 (ASR Seguridad · Datos personales y financieros):
+-- Solo persisten tokens opacos de Vault y mascara PCI; 0 bytes de PII/PAN en claro.
+ALTER TABLE public.siniestros ADD COLUMN IF NOT EXISTS token_pii character varying(80);
+ALTER TABLE public.siniestros ADD COLUMN IF NOT EXISTS token_pago character varying(80);
+ALTER TABLE public.siniestros ADD COLUMN IF NOT EXISTS metodo_pago_enmascarado character varying(32);
+ALTER TABLE public.siniestros ADD COLUMN IF NOT EXISTS event_id uuid;
+ALTER TABLE public.siniestros ADD COLUMN IF NOT EXISTS correlation_id character varying(64);
+ALTER TABLE public.siniestros ADD COLUMN IF NOT EXISTS aprobado_en timestamp with time zone;
+
 --
 -- Datos semilla · experimento GDC-CDP-01-L01 del sprint 1.
 -- Los dos siniestros de seed.sql, con los uuid de solventa.sql y el

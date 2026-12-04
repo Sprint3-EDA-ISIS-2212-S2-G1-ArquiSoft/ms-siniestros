@@ -36,4 +36,37 @@ export class Siniestro {
   @Index('IDX_siniestros_numeroPoliza')
   @Column()
   numeroPoliza!: string;
+
+  /** Token opaco de PII en Vault (0 datos personales en claro en BD). */
+  @Column({ name: 'token_pii', type: 'varchar', length: 80, nullable: true })
+  tokenPii!: string | null;
+
+  /** Token opaco del medio de pago PCI en Vault (0 PAN en claro en BD). */
+  @Column({ name: 'token_pago', type: 'varchar', length: 80, nullable: true })
+  tokenPago!: string | null;
+
+  /** Solo los ultimos 4 digitos enmascarados permitidos por PCI-DSS. */
+  @Column({
+    name: 'metodo_pago_enmascarado',
+    type: 'varchar',
+    length: 32,
+    nullable: true,
+  })
+  metodoPagoEnmascarado!: string | null;
+
+  /** Id del evento siniestros.SiniestroAprobado publicado a SNS. */
+  @Column({ name: 'event_id', type: 'uuid', nullable: true })
+  eventId!: string | null;
+
+  /** Correlation ID propagado de extremo a extremo. */
+  @Column({
+    name: 'correlation_id',
+    type: 'varchar',
+    length: 64,
+    nullable: true,
+  })
+  correlationId!: string | null;
+
+  @Column({ name: 'aprobado_en', type: 'timestamptz', nullable: true })
+  aprobadoEn!: Date | null;
 }
